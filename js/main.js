@@ -4,6 +4,7 @@
   // Milliseconds
   var START_DELAY = 1000;
   var TYPING_DELAY = 500;
+  var MAX_TYPING_DURATION = 5000;
   var REDIRECT_DELAY = 2000;
   var NO_REDIRECT = '#noRedirect';
 
@@ -65,7 +66,10 @@
   /** Demonstration mode: type the term out, then go to Wikipedia. */
   function run(phrase) {
     var showStep = useSteps('run-steps');
-    var characters = Array.from(phrase);
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // With reduced motion, the whole phrase appears at once, as if it were one character.
+    var characters = reduceMotion ? [phrase] : Array.from(phrase);
+    var typingDelay = Math.min(TYPING_DELAY, MAX_TYPING_DURATION / characters.length);
     var timer;
 
     document.title = phrase + ' - LMWTFY';
@@ -73,7 +77,9 @@
     showStep(1);
     search.readOnly = true;
     search.value = '';
-    timer = setTimeout(type, START_DELAY, 0);
+    timer = setTimeout(function () {
+      type(0, performance.now());
+    }, START_DELAY);
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -83,11 +89,15 @@
       timer = setTimeout(goToWikipedia, REDIRECT_DELAY, phrase);
     });
 
-    function type(index) {
-      if (index < characters.length) {
+    function type(typed, startTime) {
+      if (typed < characters.length) {
         showStep(2);
-        search.value += characters[index];
-        timer = setTimeout(type, TYPING_DELAY, index + 1);
+        // Browsers can run timers later than asked, so go by the clock and catch up
+        // by typing several characters at once if need be.
+        var elapsed = performance.now() - startTime;
+        typed = Math.min(Math.floor(elapsed / typingDelay) + 1, characters.length);
+        search.value = characters.slice(0, typed).join('');
+        timer = setTimeout(type, Math.ceil(typed * typingDelay - elapsed), typed, startTime);
         return;
       }
       showStep(3);
