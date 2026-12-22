@@ -1,0 +1,283 @@
+/* Colours and proportions follow https://www.wikipedia.org */
+:root {
+  color-scheme: light dark;
+  --background: #fff;
+  --background-subtle: #f8f9fa;
+  --background-hover: #eaecf0;
+  --text: #202122;
+  --text-subtle: #54595d;
+  --link: #36c;
+  --border: #a2a9b1;
+  --border-subtle: #c8ccd1;
+  --primary: #36c;
+  --primary-hover: #3056a9;
+  --primary-active: #233566;
+  --error: #bf3c2c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #101418;
+    --background-subtle: #202122;
+    --background-hover: #27292d;
+    --text: #eaecf0;
+    --text-subtle: #a2a9b1;
+    --link: #88a3e8;
+    --border: #72777d;
+    --border-subtle: #54595d;
+    --error: #fd7865;
+  }
+
+  .wordmark {
+    filter: invert(1);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+}
+
+main {
+  position: relative;
+  max-width: 546px;
+  margin: 0 auto;
+  padding: 32px 0;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Masthead */
+h1 {
+  margin: 0;
+  font: 400 16px/1.5 "Linux Libertine", "Hoefler Text", Georgia, "Times New Roman", Times, serif;
+  text-align: center;
+}
+
+h1 span,
+.wordmark {
+  display: block;
+}
+
+.wordmark {
+  margin: 0 auto;
+}
+
+.globe {
+  position: absolute;
+  top: 192px;
+  left: calc(50% - 100px);
+}
+
+.notice {
+  color: var(--error);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Steps, arranged around the globe */
+.steps {
+  position: relative;
+  height: 310px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: absolute;
+  width: 156px;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s;
+}
+
+.steps li.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.steps li:nth-child(1) { top: 120px; left: 0; }
+.steps li:nth-child(2) { top: 24px; right: 40px; }
+.steps li:nth-child(3) { top: 210px; right: 0; }
+
+.steps h2 {
+  margin: 0;
+  color: var(--link);
+  font-size: 16px;
+}
+
+.steps p {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+
+/* Search box and generated link */
+.controls {
+  padding: 0 10px;
+  text-align: center;
+}
+
+.field {
+  display: flex;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-right: 0;
+  border-radius: 2px 0 0 2px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  appearance: none;
+}
+
+.field input:focus {
+  outline: 0;
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--background-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--background-hover);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.button-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.button-primary:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+.button-primary:active {
+  border-color: var(--primary-active);
+  background: var(--primary-active);
+}
+
+.field .button {
+  border-radius: 0 2px 2px 0;
+}
+
+.field svg {
+  display: block;
+}
+
+#share {
+  margin-top: 12px;
+}
+
+.status {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  color: var(--text-subtle);
+}
+
+/* Footer */
+footer {
+  margin: 0 13px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+
+footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+/* Small screens: compact logo, then search, then steps, as on Wikipedia */
+@media (max-width: 560px) {
+  main {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+  }
+
+  .masthead {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .globe {
+    position: static;
+    width: 72px;
+    height: auto;
+  }
+
+  .steps {
+    order: 1;
+    height: auto;
+    padding: 24px 10px 0;
+  }
+
+  .steps li,
+  .steps li:nth-child(n) {
+    position: static;
+    width: auto;
+    margin-bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps li {
+    transition: none;
+  }
+}
