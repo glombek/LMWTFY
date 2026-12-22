@@ -171,6 +171,71 @@ h1 span,
   box-shadow: inset 0 0 0 1px var(--primary);
 }
 
+/* As on Wikipedia, the code stands in for the language's full name to save space.
+   The actual picker lies on top of it, transparent. */
+.language {
+  position: relative;
+  flex: none;
+  border: 1px solid var(--border);
+  border-width: 1px 0;
+  background: var(--background);
+  color: var(--text-subtle);
+}
+
+.language-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 56px;
+  height: 100%;
+  padding: 0 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Arrow */
+.language-code::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Following a link: the language is only shown */
+.language:has(:disabled) .language-code::after {
+  display: none;
+}
+
+.language select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.language select:disabled {
+  cursor: default;
+}
+
+.language:hover:not(:has(:disabled)) {
+  color: var(--text);
+}
+
+.language:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
 .button {
   min-height: 44px;
   padding: 8px 16px;
@@ -232,7 +297,7 @@ h1 span,
   background: var(--background);
   box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
   list-style: none;
-  text-align: left;
+  text-align: start;
 }
 
 .suggestions li {

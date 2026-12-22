@@ -9,9 +9,14 @@
   var SUGGESTION_DELAY = 200;
   var MAX_SUGGESTIONS = 6;
   var NO_REDIRECT = '#noRedirect';
+  var DEFAULT_LANGUAGE = 'en';
 
   var form = document.getElementById('search-form');
   var search = document.getElementById('search');
+  var language = document.getElementById('language');
+  var picker = document.getElementById('language-picker');
+
+  setLanguage(getLanguage());
 
   var query = getQuery();
   if (query) {
@@ -30,6 +35,8 @@
 
     showStep(1);
     privacy.hidden = false;
+    language.hidden = false;
+    picker.addEventListener('change', function () { setLanguage(picker.value); });
     suggestArticles();
     search.addEventListener('focus', function () { showStep(2); });
 
@@ -38,7 +45,7 @@
       var phrase = search.value;
       window.plausible('Generate', { props: { phrase: phrase } });
       showStep(3);
-      link.value = buildLink(phrase);
+      link.value = buildLink(phrase, picker.value);
       form.hidden = true;
       privacy.hidden = true;
       document.getElementById('result').hidden = false;
@@ -99,6 +106,18 @@
     search.addEventListener('compositionend', update);
     search.addEventListener('keydown', onKeyDown);
     search.addEventListener('blur', close);
+    // Suggest articles in the new language, or if the picker took the focus, once back in
+    // the search box. Moving there from here would interrupt choosing with the arrow keys.
+    picker.addEventListener('change', function () {
+      close();
+      lastTerm = null;
+      update();
+    });
+    search.addEventListener('focus', function () {
+      if (lastTerm === null) {
+        update();
+      }
+    });
     form.addEventListener('submit', close);
 
     // Keep focus in the search box, as losing it closes the list before the click.
@@ -131,7 +150,7 @@
       var current = new AbortController();
       cancel();
       request = current;
-      fetch('https://en.wikipedia.org/w/rest.php/v1/search/title?limit=' + MAX_SUGGESTIONS + '&q=' + encodeURIComponent(term), {
+      fetch(wikipediaOrigin(picker.value) + '/w/rest.php/v1/search/title?limit=' + MAX_SUGGESTIONS + '&q=' + encodeURIComponent(term), {
         credentials: 'omit',
         signal: current.signal
       }).then(function (response) {
@@ -160,12 +179,15 @@
     }
 
     function show(pages) {
+      var edition = picker.selectedOptions[0];
       close();
       pages.forEach(function (page, index) {
         var option = document.createElement('li');
         option.id = 'suggestion-' + index;
         option.setAttribute('role', 'option');
         option.setAttribute('aria-selected', 'false');
+        option.lang = edition.lang;
+        option.dir = edition.dir;
         option.appendChild(createText('suggestion-title', page.title));
         if (page.description) {
           option.appendChild(createText('suggestion-description', page.description));
@@ -273,6 +295,8 @@
     showStep(1);
     search.readOnly = true;
     search.value = '';
+    picker.disabled = true;
+    language.hidden = picker.value === DEFAULT_LANGUAGE;
     timer = setTimeout(function () {
       type(0, performance.now());
     }, START_DELAY);
@@ -306,7 +330,7 @@
   function goToWikipedia(phrase) {
     // Mark this history entry so the Back button doesn't redirect straight away again.
     window.history.replaceState(null, '', NO_REDIRECT);
-    window.location.assign(wikipediaUrl(phrase));
+    window.location.assign(wikipediaUrl(phrase, picker.value));
   }
 
   function useSteps(id) {
@@ -333,18 +357,40 @@
     return unescape(value);
   }
 
-  function buildLink(phrase) {
+  /**
+   * The language becomes part of a hostname, so anything but an exact match with
+   * a language in the picker is ignored, or links could lead to other websites.
+   */
+  function getLanguage() {
+    var match = /(?:^\?|&)lang=([^&]*)/.exec(window.location.search);
+    var known = match && Array.from(picker.options).some(function (option) {
+      return option.value === match[1];
+    });
+    return known ? match[1] : DEFAULT_LANGUAGE;
+  }
+
+  function setLanguage(code) {
+    picker.value = code;
+    document.getElementById('language-code').textContent = code;
+  }
+
+  function buildLink(phrase, code) {
     // Also encode punctuation that chat apps tend to cut off the end of links, e.g. "Alien_(film)".
     var value = encodeURIComponent(phrase).replace(/[!'()*]/g, function (character) {
       return '%' + character.charCodeAt(0).toString(16).toUpperCase();
     });
-    return window.location.origin + window.location.pathname + '?q=' + value;
+    return window.location.origin + window.location.pathname + '?q=' + value +
+      (code === DEFAULT_LANGUAGE ? '' : '&lang=' + code);
   }
 
-  function wikipediaUrl(phrase) {
+  function wikipediaOrigin(code) {
+    return 'https://' + code + '.wikipedia.org';
+  }
+
+  function wikipediaUrl(phrase, code) {
     // "Go" opens the article (or subpage, namespace or "#section") if the title matches,
     // and shows search results if not.
-    return 'https://en.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(phrase.trim()) + '&go=Go';
+    return wikipediaOrigin(code) + '/wiki/Special:Search?search=' + encodeURIComponent(phrase.trim()) + '&go=Go';
   }
 
   function copy(input) {
