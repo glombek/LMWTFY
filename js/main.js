@@ -1,7 +1,10 @@
 (function () {
   'use strict';
 
+  // Milliseconds
+  var START_DELAY = 1000;
   var TYPING_DELAY = 500;
+  var REDIRECT_DELAY = 2000;
   var NO_REDIRECT = '#noRedirect';
 
   var form = document.getElementById('search-form');
@@ -70,29 +73,27 @@
     showStep(1);
     search.readOnly = true;
     search.value = '';
-    timer = setTimeout(type, 0, 0);
+    timer = setTimeout(type, START_DELAY, 0);
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       clearTimeout(timer);
       search.value = phrase;
       showStep(3);
-      timer = setTimeout(goToArticle, 2000, phrase);
+      timer = setTimeout(goToArticle, REDIRECT_DELAY, phrase);
     });
 
     function type(index) {
       if (index < characters.length) {
+        showStep(2);
         search.value += characters[index];
         timer = setTimeout(type, TYPING_DELAY, index + 1);
         return;
       }
-      showStep(2);
-      timer = setTimeout(function () {
-        showStep(3);
-        if (window.location.hash !== NO_REDIRECT) {
-          goToArticle(phrase);
-        }
-      }, 1000);
+      showStep(3);
+      if (window.location.hash !== NO_REDIRECT) {
+        timer = setTimeout(goToArticle, REDIRECT_DELAY, phrase);
+      }
     }
   }
 
