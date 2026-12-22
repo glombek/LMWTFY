@@ -62,7 +62,7 @@
     }
   }
 
-  /** Demonstration mode: type the term out, then go to the article. */
+  /** Demonstration mode: type the term out, then go to Wikipedia. */
   function run(phrase) {
     var showStep = useSteps('run-steps');
     var characters = Array.from(phrase);
@@ -80,7 +80,7 @@
       clearTimeout(timer);
       search.value = phrase;
       showStep(3);
-      timer = setTimeout(goToArticle, REDIRECT_DELAY, phrase);
+      timer = setTimeout(goToWikipedia, REDIRECT_DELAY, phrase);
     });
 
     function type(index) {
@@ -92,15 +92,15 @@
       }
       showStep(3);
       if (window.location.hash !== NO_REDIRECT) {
-        timer = setTimeout(goToArticle, REDIRECT_DELAY, phrase);
+        timer = setTimeout(goToWikipedia, REDIRECT_DELAY, phrase);
       }
     }
   }
 
-  function goToArticle(phrase) {
+  function goToWikipedia(phrase) {
     // Mark this history entry so the Back button doesn't redirect straight away again.
     window.history.replaceState(null, '', NO_REDIRECT);
-    window.location.assign(articleUrl(phrase));
+    window.location.assign(wikipediaUrl(phrase));
   }
 
   function useSteps(id) {
@@ -135,10 +135,10 @@
     return window.location.origin + window.location.pathname + '?q=' + value;
   }
 
-  function articleUrl(phrase) {
-    // encodeURI leaves "/", ":" and "#" alone, so subpages, namespaces and sections work.
-    var title = encodeURI(phrase.trim().replace(/\s+/g, '_')).replace(/\?/g, '%3F');
-    return 'https://en.wikipedia.org/wiki/' + title;
+  function wikipediaUrl(phrase) {
+    // "Go" opens the article (or subpage, namespace or "#section") if the title matches,
+    // and shows search results if not.
+    return 'https://en.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(phrase.trim()) + '&go=Go';
   }
 
   function copy(input) {
