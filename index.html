@@ -44,7 +44,9 @@
         <button class="button button-primary" type="submit" aria-label="Search">
           <svg width="22" height="22" viewBox="-1 -1 22 22" fill="currentColor" aria-hidden="true"><path d="M7.5 13c3.04 0 5.5-2.46 5.5-5.5S10.54 2 7.5 2 2 4.46 2 7.5 4.46 13 7.5 13zm4.55.46A7.432 7.432 0 0 1 7.5 15C3.36 15 0 11.64 0 7.5S3.36 0 7.5 0C11.64 0 15 3.36 15 7.5c0 1.71-.57 3.29-1.54 4.55l6.49 6.49-1.41 1.41-6.49-6.49z"/></svg>
         </button>
+        <ul class="suggestions" id="suggestions" role="listbox" aria-label="Wikipedia articles" hidden></ul>
       </form>
+      <p class="privacy" id="privacy" hidden>As you type, your text is sent to Wikipedia to suggest articles. <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Wikipedia’s privacy policy</a></p>
 
       <div id="result" hidden>
         <div class="field">

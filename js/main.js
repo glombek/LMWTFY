@@ -6,6 +6,8 @@
   var TYPING_DELAY = 500;
   var MAX_TYPING_DURATION = 5000;
   var REDIRECT_DELAY = 2000;
+  var SUGGESTION_DELAY = 200;
+  var MAX_SUGGESTIONS = 6;
   var NO_REDIRECT = '#noRedirect';
 
   var form = document.getElementById('search-form');
@@ -24,8 +26,11 @@
     var link = document.getElementById('link');
     var share = document.getElementById('share');
     var status = document.getElementById('status');
+    var privacy = document.getElementById('privacy');
 
     showStep(1);
+    privacy.hidden = false;
+    suggestArticles();
     search.addEventListener('focus', function () { showStep(2); });
 
     form.addEventListener('submit', function (event) {
@@ -35,6 +40,7 @@
       showStep(3);
       link.value = buildLink(phrase);
       form.hidden = true;
+      privacy.hidden = true;
       document.getElementById('result').hidden = false;
       link.focus();
       link.select();
@@ -61,6 +67,196 @@
         });
       });
     }
+  }
+
+  /**
+   * Suggest Wikipedia articles in the search box, following the ARIA combobox pattern:
+   * https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
+   */
+  function suggestArticles() {
+    var list = document.getElementById('suggestions');
+    // Android keyboards compose every word, even in English, so waiting for the end
+    // of the composition there would mean no suggestions until a space is typed.
+    var ignoreComposition = /Android/.test(navigator.userAgent);
+    var active = -1;
+    var lastTerm = '';
+    var timer;
+    var request;
+
+    search.setAttribute('role', 'combobox');
+    search.setAttribute('aria-autocomplete', 'list');
+    search.setAttribute('aria-controls', 'suggestions');
+    search.setAttribute('aria-expanded', 'false');
+    search.setAttribute('aria-describedby', 'privacy');
+
+    search.addEventListener('input', function (event) {
+      if (event.isComposing && !ignoreComposition) {
+        close();
+      } else {
+        update();
+      }
+    });
+    search.addEventListener('compositionend', update);
+    search.addEventListener('keydown', onKeyDown);
+    search.addEventListener('blur', close);
+    form.addEventListener('submit', close);
+
+    // Keep focus in the search box, as losing it closes the list before the click.
+    list.addEventListener('mousedown', function (event) { event.preventDefault(); });
+    list.addEventListener('click', function (event) {
+      var option = event.target.closest('li');
+      if (option) {
+        choose(option);
+      }
+    });
+
+    function update() {
+      var term = search.value.trim();
+      setActive(-1);
+      // A composition can end after leaving the box or choosing a suggestion,
+      // neither of which should open the list again.
+      if (term === lastTerm || document.activeElement !== search) {
+        return;
+      }
+      lastTerm = term;
+      if (term) {
+        cancel();
+        timer = setTimeout(load, SUGGESTION_DELAY, term);
+      } else {
+        close();
+      }
+    }
+
+    function load(term) {
+      var current = new AbortController();
+      cancel();
+      request = current;
+      fetch('https://en.wikipedia.org/w/rest.php/v1/search/title?limit=' + MAX_SUGGESTIONS + '&q=' + encodeURIComponent(term), {
+        credentials: 'omit',
+        signal: current.signal
+      }).then(function (response) {
+        if (!response.ok) {
+          throw new Error(response.status);
+        }
+        return response.json();
+      }).then(function (result) {
+        if (request === current) {
+          show(result.pages);
+        }
+      }).catch(function () {
+        // Suggestions are a bonus: without them, the form still works.
+        if (request === current) {
+          close();
+        }
+      });
+    }
+
+    function cancel() {
+      clearTimeout(timer);
+      if (request) {
+        request.abort();
+        request = null;
+      }
+    }
+
+    function show(pages) {
+      close();
+      pages.forEach(function (page, index) {
+        var option = document.createElement('li');
+        option.id = 'suggestion-' + index;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.appendChild(createText('suggestion-title', page.title));
+        if (page.description) {
+          option.appendChild(createText('suggestion-description', page.description));
+        }
+        list.appendChild(option);
+      });
+      list.hidden = !pages.length;
+      search.setAttribute('aria-expanded', String(!list.hidden));
+    }
+
+    function close() {
+      cancel();
+      setActive(-1);
+      list.hidden = true;
+      list.textContent = '';
+      search.setAttribute('aria-expanded', 'false');
+    }
+
+    function choose(option) {
+      search.value = lastTerm = option.firstChild.textContent;
+      close();
+    }
+
+    function onKeyDown(event) {
+      // While composing, these keys belong to the input method. Safari only says so with 229.
+      if (event.isComposing || event.keyCode === 229) {
+        return;
+      }
+      if (list.hidden) {
+        if (event.key === 'ArrowDown' && search.value.trim()) {
+          event.preventDefault();
+          load(search.value.trim());
+        }
+        return;
+      }
+      switch (event.key) {
+        case 'ArrowDown':
+          event.preventDefault();
+          move(1);
+          break;
+        case 'ArrowUp':
+          event.preventDefault();
+          move(-1);
+          break;
+        case 'Enter':
+          if (active >= 0) {
+            event.preventDefault();
+            choose(list.children[active]);
+          }
+          break;
+        case 'Escape':
+          // Otherwise some browsers also clear the search box.
+          event.preventDefault();
+          close();
+          break;
+        case 'ArrowLeft':
+        case 'ArrowRight':
+        case 'Home':
+        case 'End':
+          setActive(-1);
+          break;
+      }
+    }
+
+    /** Move through the suggestions and, between the last and the first, back to the typed text. */
+    function move(step) {
+      var stops = list.children.length + 1;
+      // Don't let a late response swap the list while someone is choosing from it.
+      cancel();
+      setActive((active + 1 + step + stops) % stops - 1);
+    }
+
+    function setActive(index) {
+      if (active >= 0) {
+        list.children[active].setAttribute('aria-selected', 'false');
+        search.removeAttribute('aria-activedescendant');
+      }
+      active = index;
+      if (active >= 0) {
+        list.children[active].setAttribute('aria-selected', 'true');
+        list.children[active].scrollIntoView({ block: 'nearest' });
+        search.setAttribute('aria-activedescendant', list.children[active].id);
+      }
+    }
+  }
+
+  function createText(className, text) {
+    var element = document.createElement('span');
+    element.className = className;
+    element.textContent = text;
+    return element;
   }
 
   /** Demonstration mode: type the term out, then go to Wikipedia. */
