@@ -1,231 +1,70 @@
-<html lang="en-gb"><head><meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
-      <title>Let me Wikipedia that for you</title>
-      <meta name="description" content="The fun (and only slightly passive aggressive) way to share knowledge with friends and aquaintences." />
-      <script defer data-domain="lmwtfy.joe.gl" src="https://anonymousdata.joe.gl/js/script.js"></script>
-      <script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
-      <script type="text/javascript" src="jquery.min.js"></script>
-      <style>
-         body{
-            font-family: 'Linux Libertine', Libertine, Times, Serif;
-            text-align:center;
-         }
-         h1{
-            padding-top: 1em;
-            font-weight: normal;
-            /*font-variant: small-caps;*/
-            font-size: 17px;
-            padding: 0px;
-            margin: 0px;
-         }
-         .footer {
-            font-variant: small-caps;
-            font-size: 0.7em;
-         }
-         a {
-            color:black;
-            text-decoration:none;
-         }
-         a:hover, a:active {
-            text-decoration:underline overline;
-         }
-         h2{
-            font-size: 15px;
-            color: blue;
-         }
-         img {
-            vertical-align: bottom;
-         }
-         #globe {
-            background-image: url(globe.png);
-            background-repeat: no-repeat;
-            background-position: 50% 50%;
-            height: 400px;
-            min-width: 200px;
-            padding: 0px;
-            margin: 0px;
-         }
-         #core {
-            top: 100px;
-            bottom: 100px;
-            margin-left: -100px;
-            left: 50%;
-            height: 200px;
-            width: 200px;
-            position: relative;
-         }
-         #search {
-            width: 300px;
-         }
-         #go {
-            width: 100px;
-         }
-         #link {
-            width:400px;
-            display:none;
-            margin-left:auto;
-            margin-right:auto;
-            font-family: sans-serif;
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Let me Wikipedia that for you</title>
+  <meta name="description" content="The fun (and only slightly passive aggressive) way to share knowledge with friends and acquaintances.">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer data-domain="lmwtfy.joe.gl" src="https://anonymousdata.joe.gl/js/script.js"></script>
+  <script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <img class="globe" src="images/globe.png" width="200" height="183" alt="">
+      <h1>
+        <span>Let me</span>
+        <img class="wordmark" src="images/wordmark.svg" width="176" height="32" alt="Wikipedia">
+        <span>that for you</span>
+      </h1>
+    </header>
 
-            text-align:center;         }
-         .satellite {
-            height: 100px;
-            width: 100px;
-            position: absolute;
-            font-family: sans-serif;
-            font-size: 12px;
-            display:none;
-         }
-         .satellite.one {
-            top: 50px;
-            left: -100px;
-         }
-         .satellite.two {
-            top: -50px;
-            right: -50px;
-         }
-         .satellite.three {
-            bottom: -50px;
-            right: -50px;
-         }
-         .important {
-            color: red;
-            font-variant: small-caps;
-         }
-      </style>
-   <style id="bitmark_stylesheet" type="text/css"></style></head>
-   <body cz-shortcut-listen="true">
-      <h1 title="Let me Wikipedia that for you">LET ME <img src="text.png" alt="Wikipedia"> THAT FOR YOU</h1>
-<noscript>&lt;h2 class="important"&gt;Enable JavaScript to use this Website.&lt;/h2&gt;</noscript>
-<div id="globe">
-<div id="core">
-<div class="setup satellite one">
-<h2>Step 1</h2>
-Type a search term in the search box below.
-</div>
-<div class="run satellite one">
-<h2>Step 1</h2>
-Go to Wikipedia.org
-</div>
+    <noscript><p class="notice">Enable JavaScript to use this website.</p></noscript>
 
-<div class="setup satellite two">
-<h2>Step 2</h2>
-Click the arrow button.
-</div>
+    <!-- Shown when creating a link -->
+    <ol class="steps" id="setup-steps" hidden>
+      <li><h2>Step 1</h2><p>Type a search term in the search box.</p></li>
+      <li><h2>Step 2</h2><p>Click the search button.</p></li>
+      <li><h2>Step 3</h2><p>Send the generated link to a friend… or enemy.</p></li>
+    </ol>
 
-<div class="run satellite two">
-<h2>Step 2</h2>
-Enter a search term
-</div>
+    <!-- Shown when following a link (?q=…) -->
+    <ol class="steps" id="run-steps" hidden>
+      <li><h2>Step 1</h2><p>Go to Wikipedia.org</p></li>
+      <li><h2>Step 2</h2><p>Enter a search term</p></li>
+      <li><h2>Step 3</h2><p>Learn something <em>for yourself</em>!</p></li>
+    </ol>
 
-<div class="setup satellite three">
-<h2>Step 3</h2>
-Send the generated link to a friend ...or enemy.
-</div>
+    <div class="controls">
+      <form class="field" id="search-form">
+        <input type="search" id="search" aria-label="Search term" autocomplete="off" required>
+        <button class="button button-primary" type="submit" aria-label="Search">
+          <svg width="22" height="22" viewBox="-1 -1 22 22" fill="currentColor" aria-hidden="true"><path d="M7.5 13c3.04 0 5.5-2.46 5.5-5.5S10.54 2 7.5 2 2 4.46 2 7.5 4.46 13 7.5 13zm4.55.46A7.432 7.432 0 0 1 7.5 15C3.36 15 0 11.64 0 7.5S3.36 0 7.5 0C11.64 0 15 3.36 15 7.5c0 1.71-.57 3.29-1.54 4.55l6.49 6.49-1.41 1.41-6.49-6.49z"/></svg>
+        </button>
+      </form>
 
-<div class="run satellite three">
-<h2>Step 3</h2>
-Learn something <i>for yourself</i>!
-</div>
+      <div id="result" hidden>
+        <div class="field">
+          <input type="text" id="link" aria-label="Your link" readonly>
+          <button class="button button-primary" type="button" id="copy">Copy</button>
+        </div>
+        <button class="button" type="button" id="share" hidden>Share…</button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </div>
+  </main>
 
-</div>
-</div>
-<div id="searchFrm"><input type="search" results="10" id="search" onfocus="showStage(&#39;two&#39;);">
-<input type="button" value="&#8195;&#8594;&#8195;" id="go" onclick="go();"></div>
-<div id="link"></div>
-<br>
-<span class="footer">
-<a href="/">Create your own LMWTFY!</a> | <a href="http://joe.gl">Created by Joe Glombek</a> | <a href="http://thiswebsiteusescookies.joe.gl">Cookies</a> | <a href="http://lmgtfy.com/">Inspired by LMGTFY</a> | <a href="http://wikimediafoundation.org/">Wikipedia is a registered trademark of the Wikimedia Foundation</a>
-</span>
-      <script type="text/javascript">
-      var loadType = "run";
-
-      //function pageLoad() {
-         var query = getParameterByName("q");
-         if (query == "") {
-            loadType = "setup";
-            showStage("one");
-         }
-         else {
-            query = unescape(query);
-            document.title = query + " - LMWTFY";
-            plausible("View", { props: { phrase: query }});
-            showStage("one");
-            fillBox(query);
-         }
-      //}
-      function fillBox(str) {
-         $('#search').val("");
-         var len = str.length;
-
-         for (var i = 0; i < len; i++){
-         //if (index < len) {
-            var c = str.charAt(i);
-            eval("setTimeout(function() { fillBoxWithChar('" + c + "'); }, 500 * i);");
-         }
-         //} else {
-         setTimeout(function() {
-            showStage("two");
-            setTimeout(runThree, 1000);
-         }, 500 * len);
-         //}
-      }
-
-function fillBoxWithChar(chr) {
-$('#search').val($('#search').val() + chr);
-}
-
-      function go() {
-         if(loadType == "setup") {
-            var query = $('#search').val();
-            plausible("Generate", { props: { phrase: query }});
-            showStage("three");
-            $('#searchFrm').slideUp(500);
-            $('#link').text(lmwtfyUrlGen(query));
-            $('#link').slideDown(500);
-         } else {
-            showStage("three");
-            setTimeout(goToWiki, 2000);
-         }
-      }
-
-      function runThree() {
-         showStage("three");
-         if (window.location.hash != "#noRedirect" && window.location.hash != "noRedirect") {
-            goToWiki();
-         }
-      }
-
-      function showStage(stage) {
-         $("." + loadType + ".satellite." + stage).fadeIn(1000);
-      }
-
-      function lmwtfyUrlGen(searchTerm) {
-         return window.location.protocol + "//" + window.location.hostname + window.location.pathname + "?q=" + escape(searchTerm);
-      }
-
-      function goToWiki() {
-         window.location.hash="noRedirect";
-         window.location = "http://en.wikipedia.org/wiki/" + wikifyQuery(query);
-      }
-
-      function wikifyQuery(q) {
-         var q2 = escape(q);
-         q2 = q.replace("%20", "_");
-         return q2;
-      }
-
-      function getParameterByName(name)
-      {
-         name = name.replace(/[\[]/, "\\\[").replace(/[\]]/, "\\\]");
-         var regexS = "[\\?&]" + name + "=([^&#]*)";
-         var regex = new RegExp(regexS);
-         var results = regex.exec(window.location.search);
-         if(results == null)
-           return "";
-         else
-           return decodeURIComponent(results[1].replace(/\+/g, " "));
-}
-      </script>
-   
-
-</body></html>
+  <footer>
+    <ul>
+      <li><a href="/">Create your own LMWTFY!</a></li>
+      <li><a href="http://joe.gl">Created by Joe Glombek</a></li>
+      <li><a href="http://thiswebsiteusescookies.joe.gl">Cookies</a></li>
+      <li><a href="http://lmgtfy.com/">Inspired by LMGTFY</a></li>
+      <li><a href="https://wikimediafoundation.org/">Wikipedia is a registered trademark of the Wikimedia Foundation</a></li>
+    </ul>
+  </footer>
+</body>
+</html>
